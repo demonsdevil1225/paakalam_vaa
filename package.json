@@ -6,7 +6,8 @@
     "dev": "node server.js",
     "build": "next build",
     "start": "NODE_ENV=production node server.js",
-    "lint": "eslint"
+    "lint": "eslint",
+    "postinstall": "npx playwright install --with-deps chromium"
   },
   "dependencies": {
     "@prisma/client": "^5.22.0",
