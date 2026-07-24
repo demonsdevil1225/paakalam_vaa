@@ -1,0 +1,100 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String    @id @default(uuid())
+  name          String?
+  email         String?   @unique
+  emailVerified DateTime?
+  image         String?
+  password      String?
+  createdAt     DateTime  @default(now())
+  playlists     Playlist[]
+}
+
+model Room {
+  id          String       @id @default(uuid())
+  name        String
+  accessKey   String       @unique @default(uuid())
+  ownerId     String?
+  currentVideo String?
+  currentTime Float        @default(0)
+  isPlaying   Boolean      @default(false)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  members     RoomMember[]
+  messages     Message[]
+  playlists   RoomPlaylist[]
+  permissions  RoomPermission?
+}
+
+model RoomMember {
+  id       String @id @default(uuid())
+  userId   String
+  roomId   String
+  room     Room   @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  nickname String
+  isMod    Boolean @default(false)
+  joinedAt DateTime @default(now())
+
+  @@unique([userId, roomId])
+}
+
+model Message {
+  id        String   @id @default(uuid())
+  content   String
+  senderName String
+  senderId  String?
+  roomId    String
+  room      Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+}
+
+model Playlist {
+  id        String   @id @default(uuid())
+  name      String
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  createdAt DateTime @default(now())
+  videos    PlaylistVideo[]
+  rooms     RoomPlaylist[]
+}
+
+model PlaylistVideo {
+  id          String   @id @default(uuid())
+  playlistId  String
+  playlist    Playlist @relation(fields: [playlistId], references: [id], onDelete: Cascade)
+  videoId     String
+  title       String
+  thumbnail   String?
+  duration    Int?
+  position    Int
+  addedAt     DateTime @default(now())
+}
+
+model RoomPlaylist {
+  id         String   @id @default(uuid())
+  roomId     String
+  room       Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  playlistId String
+  playlist   Playlist @relation(fields: [playlistId], references: [id])
+  position   Int
+  createdAt  DateTime @default(now())
+}
+
+model RoomPermission {
+  id              String @id @default(uuid())
+  roomId          String @unique
+  room            Room   @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  chat            String @default("all")
+  webcam          String @default("all")
+  player          String @default("all")
+  playlists       String @default("all")
+  colors          String @default("all")
+}
